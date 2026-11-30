@@ -49,7 +49,7 @@ diff --git a/drivers/misc/uid_guard_cfg.c b/drivers/misc/uid_guard_cfg.c
 new file mode 100644
 --- /dev/null
 +++ b/drivers/misc/uid_guard_cfg.c
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,116 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * uid_guard_cfg - 把 base uid 名单注入内置的 uid_guard
@@ -71,6 +71,7 @@ new file mode 100644
 +#include <linux/kernel.h>
 +#include <linux/kstrtox.h>
 +#include <linux/kprobes.h>
++#include <linux/errno.h>
 +#include <linux/types.h>
 +
 +#define UID_GUARD_CFG_MAX	256
@@ -89,7 +90,7 @@ new file mode 100644
 +	uid_guard_set_fn fn;
 +
 +	if (register_kprobe(&kp)) {
-+		pr_err("uid_guard_cfg: symbol uid_guard_set not found\n");
++		pr_err("cfg: symbol not found\n");
 +		return NULL;
 +	}
 +
@@ -130,7 +131,7 @@ new file mode 100644
 +			continue;
 +
 +		if (kstrtouint(token, 0, &val)) {
-+			pr_warn("uid_guard_cfg: ignoring unparsable entry '%s'\n", token);
++			pr_warn("cfg: bad entry '%s'\n", token);
 +			continue;
 +		}
 +
@@ -138,17 +139,21 @@ new file mode 100644
 +	}
 +
 +	if (!n) {
-+		pr_info("uid_guard_cfg: list is empty, staying disabled\n");
-+		return 0;
++		pr_debug("cfg: empty list\n");
++		return -EINVAL;
 +	}
 +
 +	set_fn = uid_guard_resolve_set();
 +	if (!set_fn)
-+		return 0;
++		return -ENOENT;
 +
 +	ret = set_fn(list, n);
-+	pr_info("uid_guard_cfg: injected %d base uids, ret=%d\n", n, ret);
++	if (ret) {
++		pr_err("cfg: inject failed %d\n", ret);
++		return ret;
++	}
 +
++	pr_debug("cfg: injected %d\n", n);
 +	return 0;
 +}
 +

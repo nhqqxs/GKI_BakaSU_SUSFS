@@ -10,6 +10,9 @@
 # 只能落在 KernelSU 自己的配置接口里。
 #
 # 名单为空 / 解析失败时保持功能关闭（fail-open），不会退化成“全量隐藏”。
+#
+# 注入器只在启动时短暂加载：名单写进内核后立即 rmmod，避免在
+# /proc/modules、/sys/module 里留下常驻模块痕迹（名单本身不随卸载丢失）。
 
 MODDIR=${0%/*}
 LOG="$MODDIR/last_boot.log"
@@ -135,42 +138,40 @@ if lsmod 2>/dev/null | grep -q '^uid_guard_cfg'; then
 	rmmod uid_guard_cfg 2>/dev/null
 fi
 
-# 加载顺序：先 ksud 再 insmod。
+# 只使用 ksud insmod。
 #
-# 5.10 GKI 开了 CONFIG_TRIM_UNUSED_KSYMS，uid_guard_set 只被本模块引用，
-# 而裁剪表在模块编译前就生成，导致它的 __ksymtab 条目被裁掉。toybox 的
-# insmod 因此在加载时报：
-#   insmod: can't insert '...': unknown symbol in module, or unknown parameter
-#   uid_guard_cfg: Unknown symbol uid_guard_set (err -2)
-# 而 ksud insmod 同一条命令能成功，所以把 ksud 放在前面，避免每次开机都
-# 先留一条误导性的错误。
+# 5.10 GKI 开了 CONFIG_TRIM_UNUSED_KSYMS：uid_guard_set 只被本模块引用，
+# 裁剪表在模块编译前生成，导致 __ksymtab 条目被裁掉，toybox 的 insmod
+# 会报 unknown symbol；ksud insmod 能正常加载。
+#
+# 模块 init 会返回错误码，因此 insmod 的退出码就代表“注入是否成功”，
+# 不需要读 dmesg。
 loaded=0
 
 if "$KSUD" insmod "$KO" uids="$LIST" 2>>"$LOG"; then
 	loaded=1
-	echo "loaded via ksud: $KSUD" >> "$LOG"
+	echo "injected via ksud: $KSUD" >> "$LOG"
 else
-	echo "ksud insmod failed: $KSUD" >> "$LOG"
+	echo "ksud insmod failed (init returned error)" >> "$LOG"
 fi
 
-if [ "$loaded" -eq 0 ]; then
-	if insmod "$KO" uids="$LIST" 2>>"$LOG"; then
-		loaded=1
-		echo "loaded via insmod" >> "$LOG"
+# 名单已经写进内核（vmlinux 里的静态双缓冲），注入器不需要常驻：
+# 卸载后 /proc/modules 与 /sys/module/uid_guard_cfg 都不再存在，
+# 功能不受影响；改名单时重跑本脚本即可（上面会先 rmmod 再加载）。
+if [ "$loaded" -eq 1 ]; then
+	if rmmod uid_guard_cfg 2>/dev/null; then
+		echo "injected, injector unloaded" >> "$LOG"
 	else
-		echo "insmod failed (both ksud and insmod)" >> "$LOG"
+		echo "injected, rmmod failed (injector stays loaded)" >> "$LOG"
 	fi
 fi
 
-# 把模块自己的日志落到文件里，便于确认名单是否真的进了内核。
-# 内核在 syslog 模式下会把非 ASCII 字节转义成 \xNN，所以模块里的 pr_*
-# 字符串一律用英文；出现中文说明是旧版 .ko。
-# 成功时应看到 "injected N base uids, ret=0"，名单为空时是
-# "list is empty, staying disabled"。
-dmesg 2>/dev/null | grep "uid_guard_cfg" | tail -2 >> "$LOG"
-
-# 注入完成后可以选择卸载配置模块，进一步减少常驻痕迹。
-# 注意：卸载后名单仍在（已经写进内核），下次改名单需要重新加载本模块。
-# rmmod uid_guard_cfg 2>/dev/null
+# 不再把 dmesg 落盘：注入成功后注入器已卸载，模块目录里无需再留日志副本；
+# 需要排错时用 root 手动执行 dmesg。
+if [ "$loaded" -eq 1 ]; then
+	echo "result=injected" >> "$LOG"
+else
+	echo "result=failed" >> "$LOG"
+fi
 
 exit 0

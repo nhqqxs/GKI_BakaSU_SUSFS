@@ -11,7 +11,7 @@
 |---|---|
 | `module.prop` | 模块信息（v1.1.0） |
 | `customize.sh` | 安装脚本（权限、提示） |
-| `service.sh` | 开机读取名单并 insmod |
+| `service.sh` | 开机读取名单，`ksud insmod` 注入后立即 `rmmod` |
 | `webroot/` | KernelSU WebUI：勾选要隐藏的应用，改动实时生效 |
 | `src/` | `uid_guard_cfg.ko` 源码（排错 / 独立编译用） |
 | `build_module_zip.sh` | 本地打 zip：`sh build_module_zip.sh [ko 路径]` |

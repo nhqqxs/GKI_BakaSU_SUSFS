@@ -19,6 +19,7 @@
 #include <linux/kernel.h>
 #include <linux/kstrtox.h>
 #include <linux/kprobes.h>
+#include <linux/errno.h>
 #include <linux/types.h>
 
 #define UID_GUARD_CFG_MAX	256
@@ -37,7 +38,7 @@ static uid_guard_set_fn uid_guard_resolve_set(void)
 	uid_guard_set_fn fn;
 
 	if (register_kprobe(&kp)) {
-		pr_err("uid_guard_cfg: 内核里找不到 uid_guard_set\n");
+		pr_err("cfg: symbol not found\n");
 		return NULL;
 	}
 
@@ -78,7 +79,7 @@ static int __init uid_guard_cfg_init(void)
 			continue;
 
 		if (kstrtouint(token, 0, &val)) {
-			pr_warn("uid_guard_cfg: 忽略无法解析的项 '%s'\n", token);
+			pr_warn("cfg: bad entry '%s'\n", token);
 			continue;
 		}
 
@@ -86,17 +87,21 @@ static int __init uid_guard_cfg_init(void)
 	}
 
 	if (!n) {
-		pr_info("uid_guard_cfg: 名单为空，保持功能关闭\n");
-		return 0;
+		pr_debug("cfg: empty list\n");
+		return -EINVAL;
 	}
 
 	set_fn = uid_guard_resolve_set();
 	if (!set_fn)
-		return 0;
+		return -ENOENT;
 
 	ret = set_fn(list, n);
-	pr_info("uid_guard_cfg: 注入 %d 个 base uid，ret=%d\n", n, ret);
+	if (ret) {
+		pr_err("cfg: inject failed %d\n", ret);
+		return ret;
+	}
 
+	pr_debug("cfg: injected %d\n", n);
 	return 0;
 }
 
