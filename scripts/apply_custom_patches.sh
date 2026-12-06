@@ -80,9 +80,9 @@ HAS_EXCLUDE=false
 # custom_patch_selection 的取值规则：
 #   空            -> 不应用任何自定义补丁
 #   all           -> 应用全部
-#   3 / 10-13     -> 只应用这些序号（白名单，优先级最高）
-#   -3 / -10--13  -> 应用全部，但跳过这些序号（黑名单）
-#                    负数范围也接受 -10~-13 写法
+#   3 / 10~13     -> 只应用这些序号（白名单，优先级最高）
+#   -3 / -10~13   -> 应用全部，但跳过这些序号（黑名单）
+#                    范围用 ~ 表示；负数范围也接受 -10~-13 写法
 # 同时出现正数和负数时，正数优先，负数被忽略。
 
 if [[ -z "$CUSTOM_PATCH_SELECTION" ]]; then
@@ -109,12 +109,8 @@ else
     selection_start=""
     selection_end=""
 
-    # 负数范围：-10--13 或 -10~-13 或 -10~13
-    if [[ "$selection_item" =~ ^-([0-9]+)--([0-9]+)$ ]]; then
-      selection_kind="exclude"
-      selection_start="$(normalize_sequence "${BASH_REMATCH[1]}")"
-      selection_end="$(normalize_sequence "${BASH_REMATCH[2]}")"
-    elif [[ "$selection_item" =~ ^-([0-9]+)~-?([0-9]+)$ ]]; then
+    # 负数范围：-10~13（也接受 -10~-13）
+    if [[ "$selection_item" =~ ^-([0-9]+)~-?([0-9]+)$ ]]; then
       selection_kind="exclude"
       selection_start="$(normalize_sequence "${BASH_REMATCH[1]}")"
       selection_end="$(normalize_sequence "${BASH_REMATCH[2]}")"
@@ -123,8 +119,8 @@ else
       selection_kind="exclude"
       selection_start="$(normalize_sequence "${BASH_REMATCH[1]}")"
       selection_end="$selection_start"
-    # 正数范围：10-13
-    elif [[ "$selection_item" =~ ^([0-9]+)-([0-9]+)$ ]]; then
+    # 正数范围：10~13
+    elif [[ "$selection_item" =~ ^([0-9]+)~([0-9]+)$ ]]; then
       selection_kind="include"
       selection_start="$(normalize_sequence "${BASH_REMATCH[1]}")"
       selection_end="$(normalize_sequence "${BASH_REMATCH[2]}")"
@@ -134,7 +130,7 @@ else
       selection_start="$(normalize_sequence "$selection_item")"
       selection_end="$selection_start"
     else
-      echo "::error::补丁序号格式无效: $selection_item（正数=只应用，负数=跳过）" >&2
+      echo "::error::补丁序号格式无效: $selection_item（正数=只应用，负数=跳过；范围用 ~，如 10~13 / -10~13）" >&2
       exit 2
     fi
 

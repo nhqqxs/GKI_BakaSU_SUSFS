@@ -98,7 +98,7 @@ on:
         type: boolean
         default: false
       custom_patch_selection:
-        description: "Custom patch selection; empty disables custom patches (e.g. all / 10-13 / 1,2)"
+        description: "Custom patch selection; empty disables custom patches (e.g. all / 10~13 / 1,2 / -3 / -10~13)"
         required: false
         type: string
         default: ""

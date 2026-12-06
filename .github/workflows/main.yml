@@ -107,7 +107,7 @@ on:
         type: boolean
         default: false
       custom_patch_selection:
-        description: "自定义补丁选择：空=不应用；all=全部；正数(如 10-13)=只应用这些；负数(如 -3 或 -10--13)=从全部中跳过"
+        description: "自定义补丁选择：空=不应用；all=全部；正数(如 10~13)=只应用这些；负数(如 -3 或 -10~13)=从全部中跳过"
         type: string
         default: "all"
         required: false
