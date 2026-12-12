@@ -1,6 +1,6 @@
 id=uid_guard
 name=uid_guard 名单注入器
-version=v1.1.0
-versionCode=2
+version=v1.1.1
+versionCode=3
 author=uid_guard
 description=隐藏幽灵uid的内核补丁的附加模块，用于勾选被hma隐藏起来的app，以使它们在后台运行时uid不被检索

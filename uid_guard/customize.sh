@@ -14,4 +14,4 @@ if [ ! -f "$MODPATH/ko/uid_guard_cfg.ko" ]; then
 fi
 
 ui_print "- 名单保存在 ksud 配置里，由模块界面维护"
-ui_print "- 装好后打开本模块，勾选要隐藏的应用即可（改动实时生效）"
+ui_print "- 装好后打开本模块，勾选要隐藏的应用即可（改动实时生效，60 秒后自动兜底）"

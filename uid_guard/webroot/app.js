@@ -11,7 +11,8 @@
 // KernelSU 自己的配置接口落在 /data/adb/ksu/module_configs/ 下，不受限制。
 //
 // 每条勾选变化都会重写配置并重跑 service.sh，让名单即时生效
-// （service.sh 会 rmmod + insmod，名单只在模块加载时注入）。
+// （service.sh 会 rmmod + insmod，并在 60 秒后再兜底重跑一次）。
+// 取消勾选全部应用时，service.sh 会注入哨兵 uid 清除内核里的旧名单。
 
 const MODID = 'uid_guard';
 const KSUD = '/data/adb/ksu/bin/ksud';
@@ -298,15 +299,15 @@ async function applyNow() {
       throw new Error('写入配置失败: ' + (w.stderr.trim() || 'errno ' + w.errno));
     }
 
-    const r = await exec(`sh ${SERVICE}`, { env: { PATH } });
+    const r = await exec(`sh ${SERVICE} webui`, { env: { PATH } });
     if (r.errno !== 0) {
       throw new Error('service.sh 执行失败: ' + (r.stderr.trim() || 'errno ' + r.errno));
     }
 
     if (selected.size === 0) {
-      showStatus('名单为空，模块已按 fail-open 关闭过滤。', 'warn');
+      showStatus('名单为空，已关闭过滤并清除旧名单。', 'warn');
     } else {
-      showStatus('已生效 · 隐藏 ' + selected.size + ' 个应用', 'ok');
+      showStatus('已生效 · 隐藏 ' + selected.size + ' 个应用（60 秒后自动兜底）', 'ok');
     }
   } catch (e) {
     showStatus(String(e && e.message ? e.message : e), 'err');
