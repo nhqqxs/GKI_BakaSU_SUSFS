@@ -130,7 +130,7 @@ on:
 
       # ==================== 构建版本选择 ====================
       build_target:
-        description: "构建目标：all / android12-5.10 / android12-5.10.198[-r17] / android12-5.10.lts / android12-5.10.X"
+        description: "构建目标：all / android12-5.10 / android12-5.10.x[-rN] / android12-5.10.lts"
         type: string
         default: "android12-5.10.lts"
         required: true
