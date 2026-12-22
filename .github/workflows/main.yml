@@ -47,12 +47,12 @@ on:
       version:
         description: "Custom version name (optional)"
         type: string
-        default: "5.10.209-android12-9-00019-g4ea09a298bb4-ab12292661"
+        default: "5.10.226-android12-9-00047-g4968e29b7f92-ab12786767"
         required: false
       build_time:
         description: "Custom build time (optional; enter N or leave blank to use the current UTC time)"
         type: string
-        default: "Wed Aug 28 22:16:09 UTC 2024"
+        default: "Wed Dec 11 21:50:47 UTC 2024"
         required: false
       droidspaces:
         description: "Droidspaces container support (5.10-6.6: slot patch options; 6.12+: on/off)"

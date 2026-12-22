@@ -65,7 +65,7 @@ Examples:
 | Mistake | What happens | What to do instead |
 |---|---|---|
 | Leaving `build_target: all` | It expands to every KMI. That is well over a hundred jobs and takes a long time. | For one phone, pick one KMI, or use the version filter below. |
-| Not changing `build_time` | The form is prefilled with `Sun Dec 01 08:10:00 UTC 2024`; leaving it unchanged writes that fixed timestamp into the kernel. | Clear the field, or enter `N` to use the current UTC time at run time. |
+| Not changing `build_time` | The form is prefilled with `Wed Dec 11 21:50:47 UTC 2024`; leaving it unchanged writes that fixed timestamp into the kernel. | Clear the field, or enter `N` to use the current UTC time at run time. |
 | Not clearing `revision` in a custom build | The form defaults to `r11`. If the JSON entry has no revision, the build looks for a tag that does not exist and usually fails. | Clear `revision` when the JSON entry has none; otherwise enter the exact value. |
 | Checking `clean_build` | The build skips BakaSU and SUSFS, so the result has no root. It is not "cleaner" or "more stable"; it simply has no root. | Leave it unchecked if you want root. |
 | Starting another run on the same branch | A new `Build GKI Kernels` run cancels the run that is still in progress. | Wait for the current run to finish, or use another branch. |
@@ -222,7 +222,7 @@ If the phone does not boot, restore the boot image you backed up and do not keep
 |---|---|---|
 | `kernelsu_branch` | `main` (blank also means `main`) | Normally leave it blank or enter `main`. Advanced users can enter a BakaSU branch name or a full 40-character commit SHA. |
 | `version` | Empty | Optional local kernel version suffix. It is not the kernel version; it changes the `uname -r` suffix. Usually leave it empty. |
-| `build_time` | `Sun Dec 01 08:10:00 UTC 2024` | Clear it or enter `N` to use the current UTC time; or enter a timestamp string such as `Sun Dec 01 08:10:00 UTC 2024`. |
+| `build_time` | `Wed Dec 11 21:50:47 UTC 2024` | Clear it or enter `N` to use the current UTC time; or enter a timestamp string such as `Wed Dec 11 21:50:47 UTC 2024`. |
 | `clean_build` | `false` | Skips BakaSU, SUSFS, and all optional feature patches; the artifact is named `Clean_kernel-...`. Do not check it if you want root. `build_bypass` still triggers an extra compilation. To disable only BakaSU while keeping other optional features, use `disable_bakasu`. |
 | `disable_bakasu` | `false` | Skips BakaSU. SUSFS is forced off with it. ZRAM, BBG, Re-Kernel, Droidspaces, NoMount, `supp_op`, the CVE patch, and Bypass still follow their own switches. The artifact is named `NoKSU_kernel-...`. If `clean_build` is also checked, `clean_build` takes precedence. |
 

@@ -65,7 +65,7 @@ KMI 可以理解成 **Android 版本 + 内核系列**，例如 `android15-6.6`�
 | 坑 | 会发生什么 | 正确做法 |
 |---|---|---|
 | 选了 `build_target: all` | 会把所有 KMI 都展开，当前是一百多个 job，跑很久 | 只为一台设备构建时，选一个 KMI，或用下面的“版本筛选” |
-| 没改 `build_time` | 表单预填了 `Sun Dec 01 08:10:00 UTC 2024`，不改就会把内核构建时间写死成这个值 | 清空输入框，或填 `N`，使用运行时当前 UTC 时间 |
+| 没改 `build_time` | 表单预填了 `Wed Dec 11 21:50:47 UTC 2024`，不改就会把内核构建时间写死成这个值 | 清空输入框，或填 `N`，使用运行时当前 UTC 时间 |
 | 自定义构建没改 `revision` | 表单默认是 `r11`；如果 JSON 条目没有 revision，会去找不存在的上游 tag，通常直接失败 | JSON 里没有 `revision` 就清空；有就原样填 |
 | 勾了 `clean_build` | 构建会跳过 BakaSU / SUSFS，产物没有 root；这不是“更干净、更稳定” | 想要 root 就别勾 |
 | 同一分支重复点 `Run workflow` | `Build GKI Kernels` 的新运行会取消正在跑的上一次 | 等上一次结束再开；或者换一个分支跑 |
@@ -247,7 +247,7 @@ GitHub 的 **Artifacts 下载下来是一个 ZIP**；只解压这一层，里面
 |---|---|---|
 | `kernelsu_branch` | `main`（留空也按 `main`） | 一般留空或填 `main`。高级用法可以填 BakaSU 分支名或完整 40 位 commit SHA。 |
 | `version` | 空 | 可选的内核本地版本后缀。它不是内核版本；填了会改 `uname -r` 后缀，一般留空。 |
-| `build_time` | `Sun Dec 01 08:10:00 UTC 2024` | 清空或填 `N` 用当前 UTC 时间；也可以填 `Sun Dec 01 08:10:00 UTC 2024` 这种时间字符串。 |
+| `build_time` | `Wed Dec 11 21:50:47 UTC 2024` | 清空或填 `N` 用当前 UTC 时间；也可以填 `Wed Dec 11 21:50:47 UTC 2024` 这种时间字符串。 |
 | `clean_build` | `false` | 勾选后不集成 BakaSU、SUSFS 和所有可选功能补丁，产物是 `Clean_kernel-...`。要 root 就别勾；`build_bypass` 仍会额外编译一次。只想禁用 BakaSU、保留其他可选功能，用 `disable_bakasu`。 |
 | `disable_bakasu` | `false` | 勾选后不集成 BakaSU；SUSFS 会同步强制禁用；ZRAM、BBG、Re-Kernel、Droidspaces、NoMount、`supp_op`、CVE 补丁和 Bypass 等仍按各自开关生效。产物是 `NoKSU_kernel-...`。同时勾 `clean_build` 时以 `clean_build` 为准。 |
 
