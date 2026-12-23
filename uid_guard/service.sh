@@ -74,19 +74,10 @@ if [ "$RUN_REASON" = "auto" ]; then
 	fi
 fi
 
-# 开机那一次重写日志；其余运行追加，超过 128 KiB 轮转一次。
+# 开机那一次重写日志（重启即清空）；其余运行追加，不做大小轮转。
 if [ "$RUN_REASON" = "boot" ]; then
 	: > "$LOG"
-	rm -f "$MARKER" "$RETRY_PID_FILE" 2>/dev/null
-else
-	if [ -f "$LOG" ]; then
-		size=$(wc -c < "$LOG" 2>/dev/null | tr -d ' \r\n')
-		case "$size" in ''|*[!0-9]*) size=0 ;; esac
-		if [ "$size" -gt 131072 ]; then
-			mv -f "$LOG" "$LOG.old" 2>/dev/null
-			: > "$LOG"
-		fi
-	fi
+	rm -f "$LOG.old" "$MARKER" "$RETRY_PID_FILE" 2>/dev/null
 fi
 
 # ---------------------------------------------------------------- 并发锁

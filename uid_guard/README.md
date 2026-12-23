@@ -9,7 +9,7 @@
 
 | 文件 | 作用 |
 |---|---|
-| `module.prop` | 模块信息（v1.1.1） |
+| `module.prop` | 模块信息（v1.1.2） |
 | `customize.sh` | 安装脚本（权限、提示） |
 | `service.sh` | 开机注入一次，60 秒后再兜底一次；WebUI 改动同样会立即重跑并排一次 60 秒兜底 |
 | `webroot/` | KernelSU WebUI：勾选要隐藏的应用，改动实时生效 |
@@ -38,7 +38,7 @@
   任何应用，不会影响正常 app。
 - 并发执行用模块目录下的 `.run.lock` 串行化；异常退出留下的锁超过
   5 分钟会被自动清理。
-- `last_boot.log`：开机那次重写，WebUI / 兜底运行追加；超过 128 KiB
-  自动轮转为 `last_boot.log.old`。
+- `last_boot.log`：每次开机重写（重启即清空），WebUI / 兜底运行在同一份
+  日志里追加；不做大小轮转，也不再生成 `last_boot.log.old`。
 
 名单为空时功能保持关闭（fail-open），不会退化成全量隐藏。
